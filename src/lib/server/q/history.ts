@@ -4,6 +4,7 @@ import { prisma } from '@/lib/db';
 import { D } from '@/lib/money';
 import { dbToIso, isValidIsoDate } from '@/lib/dates';
 import { sql, join, where, like, kindsMatching, dateLike, numberLike, isKind, n, s, type Sql } from './sql';
+import { VAULT_ONLY_KINDS } from '../scope';
 
 export type TxnRow = {
   id: string;
@@ -80,7 +81,8 @@ export function historyWhere(f: HistoryFilters): Sql {
   if (f.owed) conds.push(sql`t.total > t."cashPaid"`);
   if (f.createdById) conds.push(sql`t."createdById" = ${f.createdById}`);
   if (f.hideVaultOf)
-    conds.push(sql`(t.kind::text NOT IN ('VAULT_DEPOSIT','VAULT_WITHDRAWAL','VAULT_TRANSFER','USER_VAULT_FUND','USER_VAULT_COLLECT') OR t."vaultOwnerUserId" = ${f.hideVaultOf})`);
+    // Staff never see other people's vault-only documents (incl. owner-only direct payments) — same list as canSeeTxn.
+    conds.push(sql`(t.kind::text NOT IN (${join(VAULT_ONLY_KINDS)}) OR t."vaultOwnerUserId" = ${f.hideVaultOf})`);
   const q = (f.q ?? '').trim();
   if (q) {
     const L = like(q);
@@ -144,7 +146,8 @@ export function mapTxnRow(r: Record<string, unknown>): TxnRow {
     kind,
     partyType: r.customerId ? 'customer' : r.beneficiaryId ? 'beneficiary' : null,
     partyId: (r.customerId as string) ?? (r.beneficiaryId as string) ?? null,
-    partyName: String(r.cname ?? r.bname ?? ''),
+    // A direct payment has two parties: name both, in plain "customer → supplier" form.
+    partyName: kind === 'DIRECT_PAYMENT' ? `${String(r.cname ?? '')} → ${String(r.bname ?? '')}` : String(r.cname ?? r.bname ?? ''),
     currency: r.currency as 'USD' | 'IQD',
     total: total.toString(),
     totalUsd: s(r.totalUsd),

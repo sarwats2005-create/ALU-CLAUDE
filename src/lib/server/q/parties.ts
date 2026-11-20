@@ -306,7 +306,8 @@ export async function allPartyEffects(kind: PartyKind) {
     SELECT t.${fk} AS pid, x.name, x.phone, t.date, t."createdAt", COALESCE(SUM(pe."amountUsd"),0) AS eff
     FROM "Txn" t
     JOIN ${table} x ON x.id = t.${fk}
-    LEFT JOIN "PartyEntry" pe ON pe."txnId" = t.id
+    -- Only this party's own entries: a direct payment (DIR) writes one entry for each of its two parties.
+    LEFT JOIN "PartyEntry" pe ON pe."txnId" = t.id AND pe.${fk} = t.${fk}
     WHERE t.${fk} IS NOT NULL AND t."deletedAt" IS NULL
     GROUP BY t.id, t.${fk}, x.name, x.phone, t.date, t."createdAt"
     ORDER BY t.date ASC, t."createdAt" ASC`;

@@ -191,7 +191,7 @@ export const ABOUT_SECTIONS: AboutSection[] = [
       ['**Supplier pays customer**: the customer’s credit with you and the supplier’s advance from you both go down by the same amount.', '**دابینکەر پارە دەدات بە کڕیار**: باڵانسی کڕیار لای تۆ و پێشەکی تۆ لای دابینکەر، هەردووکیان بە هەمان بڕ کەم دەبنەوە.'],
       ['The amount can never be more than the **smaller of the two balances** it settles, so a direct payment never creates a surprise credit or advance.', 'بڕەکە هەرگیز لە **بچووکترینی ئەو دوو باڵانسە** زیاتر نابێت کە یەکلایی دەکاتەوە، بۆیە پارەدانی ڕاستەوخۆ هەرگیز باڵانس یان پێشەکی چاوەڕواننەکراو دروست ناکات.'],
       ['USD or IQD, converted at the day’s rate (kept on the document). Both parties’ statements show it in plain words, with each balance before → after.', 'دۆلار یان دینار، بە نرخی ئەو ڕۆژە دەگۆڕدرێت (لەسەر بەڵگەکە دەمێنێتەوە). کەشفی هەردوو لایەن بە وشەی سادە پیشانی دەدەن، لەگەڵ هەر باڵانسێک پێش → دوای.'],
-      ['Edit or delete it within **{editHours} hours**, like other payments; deleting puts both balances back.', 'لە ماوەی **{editHours} کاتژمێر**دا دەستکاری یان سڕینەوەی دەکرێت، وەک پارەدانەکانی تر؛ سڕینەوە هەردوو باڵانسەکە دەگەڕێنێتەوە.'],
+      ['Like other payments it can be **edited or deleted later** (it does not lock); deleting puts both balances back.', 'وەک پارەدانەکانی تر **دواتریش دەستکاری یان سڕینەوەی دەکرێت** (قفڵ نابێت)؛ سڕینەوە هەردوو باڵانسەکە دەگەڕێنێتەوە.'],
     ],
   },
   {

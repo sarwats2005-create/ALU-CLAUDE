@@ -369,7 +369,7 @@ export async function staffDashboard(userId: string) {
       date: dbToIso(t.date),
       total: t.total.toString(),
       currency: t.currency,
-      party: t.customer?.name ?? t.beneficiary?.name ?? t.label ?? '',
+      party: t.kind === 'DIRECT_PAYMENT' ? t.label : (t.customer?.name ?? t.beneficiary?.name ?? t.label ?? ''),
     })),
   };
 }

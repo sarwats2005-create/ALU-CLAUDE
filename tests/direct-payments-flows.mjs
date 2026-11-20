@@ -92,6 +92,17 @@ check('customer statement says who was paid', cRow?.details === `Paid Supplier D
 check('supplier statement says who paid', sRow?.details === `Received from Customer DP Customer ${tag} on our behalf`, sRow?.details);
 check('statement running balance matches the card', cRow?.running === (await custBal(cust.id)), [cRow?.running]);
 
+// Final review #1: aging reports count each party's own part once (900 owed by the customer, 1,400 owed to the supplier).
+const agingRow = async (type, name) => (await owner('GET', `/api/reports/${type}`)).data.tables[0].rows.find((r) => r.name === name);
+const ca = await agingRow('custAging', `DP Customer ${tag}`);
+const ba = await agingRow('benAging', `DP Supplier ${tag}`);
+check('customer aging shows 900 (not 300)', ca?.total === '900', ca);
+check('supplier aging shows 1,400 (not 800)', ba?.total === '1400', ba);
+
+// Final review #6: transaction history names both parties.
+const hist = (await owner('GET', `/api/history?q=${dir1.data.number}`)).data.rows.find((r) => r.number === dir1.data.number);
+check('history row reads "customer → supplier"', hist?.partyName === `DP Customer ${tag} → DP Supplier ${tag}`, hist?.partyName);
+
 // Review Focus 2: edit up to the exact maximum (its own entries don't count against it).
 const ed = await owner('PUT', `/api/direct-payments/${dir1.data.id}`, { direction: C2S, customerId: cust.id, beneficiaryId: sup.id, date: today, amount: '1500', currency: 'USD' });
 check('edit to exactly 1,500 is accepted', ed.status === 200, ed);
@@ -130,12 +141,15 @@ check('USD vault only moved by the real 50 payment', (await cashUsd()) === cash0
 
 // ─── Staff can't use it ───
 const uEmail = `dpclerk-${tag.toLowerCase()}@alu.test`;
-await owner('POST', '/api/users', { name: `DP Clerk ${tag}`, email: uEmail, password: 'clerkpass1', permissions: ['page:vault', 'page:customers'] });
+await owner('POST', '/api/users', { name: `DP Clerk ${tag}`, email: uEmail, password: 'clerkpass1', permissions: ['page:vault', 'page:customers', 'page:dashboard', 'activity:dashboard'] });
 const clerk = client();
 await clerk('POST', '/api/auth/login', { email: uEmail, password: 'clerkpass1' });
 check('staff GET /api/direct-payments → 403', (await clerk('GET', '/api/direct-payments')).status === 403);
 check('staff POST /api/direct-payments → 403', (await clerk('POST', '/api/direct-payments', { direction: C2S, customerId: cust2.id, beneficiaryId: sup.id, date: today, amount: '1', currency: 'USD' })).status === 403);
 check("staff can't delete a DIR", (await clerk('DELETE', `/api/txns/${dir2.data.id}`)).status >= 403);
+// Final review #3: staff with "see everyone's activity" still never see direct payments in the history list.
+const sh = await clerk('GET', '/api/history?size=100');
+check('staff history has no DIR rows', sh.status === 200 && !sh.data.rows.some((r) => r.kind === 'DIRECT_PAYMENT'), sh.data.rows?.filter((r) => r.kind === 'DIRECT_PAYMENT').map((r) => r.number));
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
