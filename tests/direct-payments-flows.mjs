@@ -82,6 +82,16 @@ check('USD vault untouched', (await cashUsd()) === cash0);
 const d1 = (await owner('GET', `/api/txns/${dir1.data.id}`)).data;
 check('document keeps direction and both balances before', d1.direction === C2S && d1.custBalBeforeUsd === '1500' && d1.benBalBeforeUsd === '2000' && d1.vault === null, d1);
 
+// Review Focus 1: each statement shows only that party's own effect, in plain words.
+const stmtRow = async (side, id, number) => (await owner('GET', `/api/${side}/${id}/statement?size=100`)).data.rows.find((r) => r.number === number);
+const cRow = await stmtRow('customers', cust.id, dir1.data.number);
+const sRow = await stmtRow('beneficiaries', sup.id, dir1.data.number);
+check('customer statement: −600 (not doubled)', cRow?.effectUsd === '-600', cRow);
+check('supplier statement: −600 (not doubled)', sRow?.effectUsd === '-600', sRow);
+check('customer statement says who was paid', cRow?.details === `Paid Supplier DP Supplier ${tag} for you`, cRow?.details);
+check('supplier statement says who paid', sRow?.details === `Received from Customer DP Customer ${tag} on our behalf`, sRow?.details);
+check('statement running balance matches the card', cRow?.running === (await custBal(cust.id)), [cRow?.running]);
+
 // Review Focus 2: edit up to the exact maximum (its own entries don't count against it).
 const ed = await owner('PUT', `/api/direct-payments/${dir1.data.id}`, { direction: C2S, customerId: cust.id, beneficiaryId: sup.id, date: today, amount: '1500', currency: 'USD' });
 check('edit to exactly 1,500 is accepted', ed.status === 200, ed);

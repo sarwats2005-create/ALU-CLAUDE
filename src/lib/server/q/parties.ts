@@ -5,6 +5,9 @@ import { D, Dec, round2 } from '@/lib/money';
 import { dbToIso, todayIso, daysBetween } from '@/lib/dates';
 import { notFound } from '../errors';
 import { sql, join, where, like, n, s, type Sql } from './sql';
+import { t, type Lang } from '@/lib/i18n';
+import { statementText } from '@/lib/direct-payment-text';
+import type { DirectDirection } from '@/lib/kinds';
 
 export type PartyKind = 'customer' | 'beneficiary';
 export type BalanceFilter = '' | 'owes' | 'settled' | 'credit';
@@ -127,17 +130,21 @@ export type StatementRow = {
 };
 
 /** Every document for the party, oldest first, with the ledger-derived effect and running balance. */
-export async function statementRows(kind: PartyKind, id: string): Promise<StatementRow[]> {
+export async function statementRows(kind: PartyKind, id: string, lang: Lang = 'en'): Promise<StatementRow[]> {
   const fk = kind === 'customer' ? sql`"customerId"` : sql`"beneficiaryId"`;
   const rows = await prisma.$queryRaw<Record<string, unknown>[]>`
-    SELECT t.id, t.number, t.date, t.kind, t.currency, t.total, t."cashPaid", t.rate, t.vault, t."isDemo", t."createdAt", t."createdById",
+    SELECT t.id, t.number, t.date, t.kind, t.currency, t.total, t."totalUsd", t."cashPaid", t.rate, t.vault, t."isDemo", t."createdAt", t."createdById",
+           t.direction, t."custBalBeforeUsd", t."benBalBeforeUsd", c.name AS "customerName", b.name AS "beneficiaryName",
            COALESCE(pe.eff, 0) AS eff,
            COALESCE((
              SELECT string_agg(p.name || ' (' || p.sku || ') ' || trim(to_char(l.kg, 'FM999G999G990D00')) || ' kg', ', ' ORDER BY l.position)
              FROM "TxnLine" l JOIN "Product" p ON p.id = l."productId" WHERE l."txnId" = t.id
            ), '') AS details
     FROM "Txn" t
-    LEFT JOIN (SELECT "txnId", SUM("amountUsd") AS eff FROM "PartyEntry" GROUP BY "txnId") pe ON pe."txnId" = t.id
+    -- Only this party's own entries: a direct payment (DIR) writes one entry for each of its two parties.
+    LEFT JOIN (SELECT "txnId", SUM("amountUsd") AS eff FROM "PartyEntry" WHERE ${fk} = ${id} GROUP BY "txnId") pe ON pe."txnId" = t.id
+    LEFT JOIN "Customer" c ON c.id = t."customerId"
+    LEFT JOIN "Beneficiary" b ON b.id = t."beneficiaryId"
     WHERE t.${fk} = ${id} AND t."deletedAt" IS NULL
     ORDER BY t.date ASC, t."createdAt" ASC, t.number ASC`;
   let running = new Dec(0);
@@ -149,7 +156,24 @@ export async function statementRows(kind: PartyKind, id: string): Promise<Statem
       number: String(r.number),
       date: dbToIso(r.date as Date),
       kind: r.kind as TxnKind,
-      details: String(r.details ?? ''),
+      details:
+        r.kind === 'DIRECT_PAYMENT'
+          ? statementText(
+              kind === 'customer' ? 'customer' : 'supplier',
+              {
+                direction: r.direction as DirectDirection,
+                customerName: String(r.customerName ?? ''),
+                beneficiaryName: String(r.beneficiaryName ?? ''),
+                currency: r.currency as 'USD' | 'IQD',
+                amount: s(r.total),
+                amountUsd: s(r.totalUsd),
+                rate: s(r.rate),
+                custBalBeforeUsd: s(r.custBalBeforeUsd),
+                benBalBeforeUsd: s(r.benBalBeforeUsd),
+              },
+              (k, p) => t(k, lang, p),
+            )
+          : String(r.details ?? ''),
       currency: r.currency as 'USD' | 'IQD',
       amount: s(r.total),
       cash: s(r.cashPaid),

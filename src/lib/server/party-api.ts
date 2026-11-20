@@ -54,7 +54,7 @@ export function partyItem(kind: PartyKind) {
 export function partyStatement(kind: PartyKind) {
   return {
     GET: route<{ id: string }>({ pages: [PAGE[kind]] }, async ({ params, url, lang, user }) => {
-      const all = await statementRows(kind, params.id);
+      const all = await statementRows(kind, params.id, lang);
       // Running balance stays computed over the full history; staff without the toggle see only their own lines.
       const rows = seesAll(user, PAGE[kind]) ? all : all.filter((r) => r.createdById === user.id);
       const p = listParams(url, ['date', 'number', 'amount', 'effect'], 'date', 'desc');

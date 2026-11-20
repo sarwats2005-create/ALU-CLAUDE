@@ -19,7 +19,7 @@ export async function statementDocument(kind: PartyKind, id: string, lang: Lang,
   if (!party) throw notFound();
   const company = await getCompany();
   const L = (k: Parameters<typeof t>[0], p?: Record<string, string | number>) => t(k, lang, p);
-  const all = await statementRows(kind, id);
+  const all = await statementRows(kind, id, lang);
   const f = isValidIsoDate(from) ? from! : '';
   const tt = isValidIsoDate(to) ? to! : '';
   const before = f ? all.filter((r) => r.date < f) : [];

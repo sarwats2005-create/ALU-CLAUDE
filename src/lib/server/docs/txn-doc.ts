@@ -35,7 +35,7 @@ export async function txnDocument(id: string, lang: Lang, size: PageSize = 'A5')
   // Balance before/after this document, from the append-only ledger (skipped for deleted documents).
   let balance: { before: string; after: string } | null = null;
   if (party && !d.deletedAt) {
-    const rows = await statementRows(side, party.id);
+    const rows = await statementRows(side, party.id, lang);
     const r = rows.find((x) => x.id === d.id);
     if (r) balance = { before: D(r.running).minus(D(r.effectUsd)).toString(), after: r.running };
   }
