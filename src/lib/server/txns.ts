@@ -101,7 +101,7 @@ function payParts(p: PayRead, currency: Currency, rate: Dec, total: Dec, totalUs
 
 // ─── Helpers ───────────────────────────────────────────────────────────────────────────────────────
 /** Lock parties in a stable order (after vaults, before products) so refunds see a stable balance. */
-async function lockParties(tx: Tx, ids: (string | null | undefined)[]) {
+export async function lockParties(tx: Tx, ids: (string | null | undefined)[]) {
   for (const id of [...new Set(ids.filter((x): x is string => !!x))].sort()) await lockParty(tx, id);
 }
 
@@ -119,7 +119,7 @@ export function assertOwnDoc(actor: Actor, t: { createdById: string | null; numb
   }
 }
 
-async function loadForEdit(tx: Tx, id: string, kinds: TxnKind[], actor?: Actor) {
+export async function loadForEdit(tx: Tx, id: string, kinds: TxnKind[], actor?: Actor) {
   const old = await tx.txn.findUnique({ where: { id }, include: { lines: true } });
   if (!old || old.deletedAt || !kinds.includes(old.kind)) throw notFound();
   if (actor) assertOwnDoc(actor, old);
@@ -148,7 +148,7 @@ async function checkClientTotal(tx: Tx, actor: Actor, number: string, client: un
   await audit({ user: actor, action: 'mismatch', module: 'integrity', reference: number, before: { clientTotal: String(client) }, after: { serverTotal: server.toString() } }, tx);
 }
 
-const stamp = (actor: Actor, create: boolean) =>
+export const stamp = (actor: Actor, create: boolean) =>
   create
     ? { createdById: actor.id, createdByName: actor.name, updatedById: actor.id, updatedByName: actor.name }
     : { updatedById: actor.id, updatedByName: actor.name };
@@ -879,6 +879,7 @@ export async function deleteTxn(id: string, actor: Actor, opts: { revert?: boole
     const t = await tx.txn.findUnique({ where: { id }, include: { lines: true } });
     if (!t || t.deletedAt) throw notFound();
     assertOwnDoc(actor, t);
+    if (t.kind === 'DIRECT_PAYMENT' && actor.isOwner === false) throw new AppError(403, 'err.forbidden');
     // Moving money between the main vault and a staff vault is a fixed record: undo it with the opposite move.
     if (t.kind === 'USER_VAULT_FUND' || t.kind === 'USER_VAULT_COLLECT') throw new AppError(409, 'vault.fundNoDelete');
     // A processing run is undone only by "Revert to raw" (master PIN), never by a plain delete.
