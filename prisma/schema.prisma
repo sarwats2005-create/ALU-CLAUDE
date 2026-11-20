@@ -46,6 +46,9 @@ enum TxnKind {
   USER_VAULT_COLLECT
   /// Salary paid to an employee (recorded in USD, paid out of one vault).
   SALARY
+  /// Customer pays a supplier directly (or a supplier pays a customer for the factory): two party balances
+  /// change, no factory vault is touched. Owner only.
+  DIRECT_PAYMENT
 }
 
 enum SalaryType {
@@ -262,6 +265,12 @@ model Txn {
   /// Local wall-clock time ("HH:MM", business time zone) the user entered with the date. Optional: only
   /// expenses record it for now; null on older rows and on documents that carry a date only.
   time          String?     @db.VarChar(5)
+  /// DIRECT_PAYMENT only: 'CUSTOMER_TO_SUPPLIER' | 'SUPPLIER_TO_CUSTOMER'.
+  direction     String?     @db.VarChar(24)
+  /// DIRECT_PAYMENT only: each party's balance (USD, PartyEntry sign) just before this document — for the
+  /// plain-language before → after history.
+  custBalBeforeUsd Decimal? @db.Decimal(18, 2)
+  benBalBeforeUsd  Decimal? @db.Decimal(18, 2)
   customerId    String?
   customer      Customer?   @relation(fields: [customerId], references: [id])
   beneficiaryId String?

@@ -24,6 +24,7 @@ export const ALL_KINDS: TxnKind[] = [
   'USER_VAULT_FUND',
   'USER_VAULT_COLLECT',
   'SALARY',
+  'DIRECT_PAYMENT',
 ];
 
 export const isKind = (v: unknown): v is TxnKind => typeof v === 'string' && (ALL_KINDS as string[]).includes(v);

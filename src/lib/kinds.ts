@@ -16,7 +16,11 @@ export type Kind =
   | 'STOCK_TRANSFER'
   | 'USER_VAULT_FUND'
   | 'USER_VAULT_COLLECT'
-  | 'SALARY';
+  | 'SALARY'
+  | 'DIRECT_PAYMENT';
+
+/** Which way a direct payment went (DIRECT_PAYMENT only). */
+export type DirectDirection = 'CUSTOMER_TO_SUPPLIER' | 'SUPPLIER_TO_CUSTOMER';
 
 export const KINDS: Kind[] = [
   'SALE',
@@ -34,6 +38,7 @@ export const KINDS: Kind[] = [
   'USER_VAULT_FUND',
   'USER_VAULT_COLLECT',
   'SALARY',
+  'DIRECT_PAYMENT',
 ];
 
 export const KIND_PAGE: Record<Kind, Page> = {
@@ -52,6 +57,7 @@ export const KIND_PAGE: Record<Kind, Page> = {
   USER_VAULT_FUND: 'vault',
   USER_VAULT_COLLECT: 'vault',
   SALARY: 'employees',
+  DIRECT_PAYMENT: 'vault',
 };
 
 /** Pages from which a transaction of this kind may be viewed (its own page, the dashboard, and party pages). */
@@ -64,6 +70,7 @@ export function viewPages(kind: Kind): Page[] {
   if (kind === 'PROCESSING' || kind === 'STOCK_TRANSFER') extra.push('inventory');
   if (kind === 'USER_VAULT_FUND' || kind === 'USER_VAULT_COLLECT') extra.push('vault', 'settings');
   if (kind === 'SALE' || kind === 'PURCHASE') extra.push('invoices');
+  if (kind === 'DIRECT_PAYMENT') extra.push('customers', 'beneficiaries');
   extra.push('vault');
   return [...new Set([own, ...extra])];
 }
@@ -89,6 +96,8 @@ export function editHref(kind: Kind, id: string, partyId?: string | null): strin
       return `/expenses?edit=${id}`;
     case 'SALARY':
       return `/employees`;
+    case 'DIRECT_PAYMENT':
+      return `/direct-payments?edit=${id}`;
     default:
       return `/vault?edit=${id}`;
   }
@@ -97,6 +106,6 @@ export function editHref(kind: Kind, id: string, partyId?: string | null): strin
 export type DocKind = 'invoice' | 'receipt' | 'voucher';
 export function docKindOf(kind: Kind): DocKind {
   if (kind === 'SALE') return 'invoice';
-  if (kind.startsWith('CUSTOMER') || kind.startsWith('BENEFICIARY')) return 'receipt';
+  if (kind.startsWith('CUSTOMER') || kind.startsWith('BENEFICIARY') || kind === 'DIRECT_PAYMENT') return 'receipt';
   return 'voucher';
 }

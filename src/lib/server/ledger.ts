@@ -21,6 +21,7 @@ export const COUNTER_FOR: Record<TxnKind, string> = {
   USER_VAULT_FUND: 'VLT',
   USER_VAULT_COLLECT: 'VLT',
   SALARY: 'SAL',
+  DIRECT_PAYMENT: 'DIR',
 };
 
 /**

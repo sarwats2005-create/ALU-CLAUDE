@@ -21,10 +21,12 @@ const ACTIVITY_OF: Partial<Record<TxnKind, ActivityPage[]>> = {
   VAULT_TRANSFER: [],
   USER_VAULT_FUND: [],
   USER_VAULT_COLLECT: [],
+  // Owner-only document: never shown to staff.
+  DIRECT_PAYMENT: [],
 };
 
 /** Kinds whose other-people's documents staff never see, even with an activity toggle on. */
-export const VAULT_ONLY_KINDS: TxnKind[] = ['VAULT_DEPOSIT', 'VAULT_WITHDRAWAL', 'VAULT_TRANSFER', 'USER_VAULT_FUND', 'USER_VAULT_COLLECT'];
+export const VAULT_ONLY_KINDS: TxnKind[] = ['VAULT_DEPOSIT', 'VAULT_WITHDRAWAL', 'VAULT_TRANSFER', 'USER_VAULT_FUND', 'USER_VAULT_COLLECT', 'DIRECT_PAYMENT'];
 
 /** Can this user open someone else's document? Owner: always. Staff: own documents, or with the matching toggle. */
 export function canSeeTxn(u: PermUser & { id: string }, t: { kind: TxnKind; createdById: string | null; vaultOwnerUserId?: string | null }) {

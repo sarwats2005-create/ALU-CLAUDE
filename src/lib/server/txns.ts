@@ -855,6 +855,7 @@ const MODULE_OF: Record<TxnKind, string> = {
   USER_VAULT_FUND: 'vault',
   USER_VAULT_COLLECT: 'vault',
   SALARY: 'employees',
+  DIRECT_PAYMENT: 'vault',
 };
 
 /**

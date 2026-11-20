@@ -862,6 +862,7 @@ export const dict = {
   'nav.expenses': ['Expenses', 'خەرجییەکان'],
   'kind.EXPENSE': ['Expense', 'خەرجی'],
   'kind.SALARY': ['Salary', 'مووچە'],
+  'kind.DIRECT_PAYMENT': ['Direct payment', 'پارەدانی ڕاستەوخۆ'],
   'nav.employees': ['Employees', 'کارمەندان'],
   'emp.title': ['Employees', 'کارمەندان'],
   'emp.subtitle': ['Salaries are always recorded in USD. No PIN needed.', 'مووچە هەمیشە بە دۆلار تۆمار دەکرێت. PIN پێویست نییە.'],
