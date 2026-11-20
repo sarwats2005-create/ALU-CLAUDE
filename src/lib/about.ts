@@ -179,6 +179,22 @@ export const ABOUT_SECTIONS: AboutSection[] = [
     ],
   },
   {
+    id: 'direct-payments',
+    icon: 'money',
+    pages: ['vault'],
+    title: ['Direct payments — customer ↔ supplier (DIR)', 'پارەدانی ڕاستەوخۆ — کڕیار ↔ دابینکەر (DIR)'],
+    summary: ['A customer pays a supplier for you (or the reverse) without the cash passing through your vaults.', 'کڕیار لە جیاتی تۆ پارە دەدات بە دابینکەر (یان پێچەوانە) بەبێ ئەوەی پارەکە بە قاسەکانتدا تێبپەڕێت.'],
+    rules: [
+      ['**Owner only.** Staff never see the page or these documents.', '**تەنها خاوەن.** کارمەندان هەرگیز ئەم پەڕەیە و ئەم بەڵگانە نابینن.'],
+      ['One **DIR** document changes **two balances at once** and **no vault**: cash reports and vault balances do not move.', 'یەک بەڵگەی **DIR** **دوو باڵانس پێکەوە** دەگۆڕێت و **هیچ قاسەیەک** ناجووڵێنێت: ڕاپۆرتی پارە و باڵانسی قاسە ناگۆڕێن.'],
+      ['**Customer pays supplier**: what the customer owes you goes down, and what you owe the supplier goes down, by the same amount.', '**کڕیار پارە دەدات بە دابینکەر**: قەرزی کڕیار لای تۆ و قەرزی تۆ بۆ دابینکەر، هەردووکیان بە هەمان بڕ کەم دەبنەوە.'],
+      ['**Supplier pays customer**: the customer’s credit with you and the supplier’s advance from you both go down by the same amount.', '**دابینکەر پارە دەدات بە کڕیار**: باڵانسی کڕیار لای تۆ و پێشەکی تۆ لای دابینکەر، هەردووکیان بە هەمان بڕ کەم دەبنەوە.'],
+      ['The amount can never be more than the **smaller of the two balances** it settles, so a direct payment never creates a surprise credit or advance.', 'بڕەکە هەرگیز لە **بچووکترینی ئەو دوو باڵانسە** زیاتر نابێت کە یەکلایی دەکاتەوە، بۆیە پارەدانی ڕاستەوخۆ هەرگیز باڵانس یان پێشەکی چاوەڕواننەکراو دروست ناکات.'],
+      ['USD or IQD, converted at the day’s rate (kept on the document). Both parties’ statements show it in plain words, with each balance before → after.', 'دۆلار یان دینار، بە نرخی ئەو ڕۆژە دەگۆڕدرێت (لەسەر بەڵگەکە دەمێنێتەوە). کەشفی هەردوو لایەن بە وشەی سادە پیشانی دەدەن، لەگەڵ هەر باڵانسێک پێش → دوای.'],
+      ['Edit or delete it within **{editHours} hours**, like other payments; deleting puts both balances back.', 'لە ماوەی **{editHours} کاتژمێر**دا دەستکاری یان سڕینەوەی دەکرێت، وەک پارەدانەکانی تر؛ سڕینەوە هەردوو باڵانسەکە دەگەڕێنێتەوە.'],
+    ],
+  },
+  {
     id: 'expenses',
     icon: 'expenses',
     pages: ['expenses'],
@@ -308,6 +324,14 @@ export const ABOUT_SECTIONS: AboutSection[] = [
 
 /** Newest first. Add an entry here whenever a rule is added, changed or removed. */
 export const ABOUT_CHANGELOG: AboutChange[] = [
+  {
+    version: '2.4',
+    date: '2026-11-20',
+    items: [
+      { type: 'added', text: ['Direct payments (DIR, owner only): a customer pays a supplier for you, or a supplier pays a customer, without the cash passing through your vaults. Both balances change at once, never by more than the smaller balance.', 'پارەدانی ڕاستەوخۆ (DIR، تەنها خاوەن): کڕیار لە جیاتی تۆ پارە دەدات بە دابینکەر، یان دابینکەر بە کڕیار، بەبێ ئەوەی پارەکە بە قاسەکانتدا تێبپەڕێت. هەردوو باڵانسەکە پێکەوە دەگۆڕێن، هەرگیز زیاتر لە بچووکترین باڵانس نا.'] },
+      { type: 'changed', text: ['Customer and supplier statements count only that party’s own part of a document.', 'کەشفی کڕیار و دابینکەر تەنها بەشی خودی ئەو لایەنە لە بەڵگەیەک دەژمێرن.'] },
+    ],
+  },
   {
     version: '2.3',
     date: '2026-11-09',

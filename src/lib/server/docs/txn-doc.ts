@@ -11,6 +11,8 @@ import { statementRows } from '@/lib/server/q/parties';
 import { notFound } from '../errors';
 import { docHtml, esc, num, type PageSize } from './shell';
 import { invoiceHtml } from './invoice/render';
+import { describeDirectPayment } from '@/lib/direct-payment-text';
+import type { DirectDirection } from '@/lib/kinds';
 
 /** Not a type guard on purpose: the shell code below still names SALE/PURCHASE in shared conditions. */
 const isInvoice = (k: Kind): boolean => k === 'SALE' || k === 'PURCHASE';
@@ -68,7 +70,7 @@ export async function txnDocument(id: string, lang: Lang, size: PageSize = 'A5')
   }
 
   const parts: string[] = [];
-  if (party) {
+  if (party && kind !== 'DIRECT_PAYMENT') {
     parts.push(`<section class="block row">
       <div class="box"><p class="lbl">${esc(kind === 'SALE' ? L('doc.billTo') : kind === 'PURCHASE' ? L('doc.supplier') : d.customer ? L('pos.customer') : L('pur.beneficiary'))}</p>
         <div class="val bidi">${esc(party.name)}</div>
@@ -105,6 +107,34 @@ export async function txnDocument(id: string, lang: Lang, size: PageSize = 'A5')
     <p class="s m block">${esc(L('doc.rateApplied'))}: ${num(rateLine(d.rate))}</p>`);
   }
 
+  // Direct payment: both parties, then the same plain-language lines as the app (before → after, no vault).
+  if (kind === 'DIRECT_PAYMENT' && d.direction && d.customer && d.beneficiary) {
+    const x = describeDirectPayment(
+      {
+        direction: d.direction as DirectDirection,
+        customerName: d.customer.name,
+        beneficiaryName: d.beneficiary.name,
+        currency: cur,
+        amount: d.total,
+        amountUsd: d.totalUsd,
+        rate: d.rate,
+        custBalBeforeUsd: d.custBalBeforeUsd ?? '0',
+        benBalBeforeUsd: d.benBalBeforeUsd ?? '0',
+      },
+      L,
+    );
+    const box = (label: string, p: { name: string; phone: string | null; address: string | null }) =>
+      `<div class="box"><p class="lbl">${esc(label)}</p><div class="val bidi">${esc(p.name)}</div>${p.phone ? `<div class="s m">${num(p.phone)}</div>` : ''}</div>`;
+    parts.push(`<section class="block row">${box(L('pos.customer'), d.customer)}${box(L('pur.beneficiary'), d.beneficiary)}</section>
+    <section class="block"><p class="val bidi">${esc(x.headline)}</p>
+      <table class="totals" style="width:100%">
+        <tr><td class="m">${esc(L('common.amount'))}</td><td class="e b">${num(x.amountText)}</td></tr>
+        ${x.lines.map((l) => `<tr><td class="m bidi">${esc(l.label)}</td><td class="e">${num(`${l.before} → ${l.after}`)}</td></tr>`).join('')}
+      </table>
+      <p class="note block">${esc(x.vaults)} · ${esc(L('doc.rateApplied'))}: ${num(rateLine(d.rate))}</p>
+    </section>`);
+  }
+
   if (kind === 'EXPENSE') {
     const vcur = d.vault as Cur;
     const unit = d.unitPrice && d.quantity ? `${fmtNum(d.quantity, D(d.quantity).isInteger() ? 0 : 2)} ${d.unitName} × ${fmtPrice(d.unitPrice, vcur)}` : '';
@@ -133,7 +163,7 @@ export async function txnDocument(id: string, lang: Lang, size: PageSize = 'A5')
     if (conv) parts.push(`<p class="note block">${num(conv)}</p>`);
   }
 
-  if (balance && party) {
+  if (balance && party && kind !== 'DIRECT_PAYMENT') {
     const b0 = balanceLabel(side, balance.before, lang);
     const b1 = balanceLabel(side, balance.after, lang);
     const tone = (x: string) => (x === 'danger' ? 'neg' : x === 'success' ? 'pos' : 'm');

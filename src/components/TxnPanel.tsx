@@ -19,6 +19,9 @@ import { Badge, Button, Segmented, Skeleton } from './ui';
 import { useToast } from './Toast';
 import { useErase } from './EraseMode';
 import { RevertProcessingDialog } from './RevertProcessing';
+import { DirectPaymentBlock } from './DirectPaymentBlock';
+import { describeDirectPayment } from '@/lib/direct-payment-text';
+import type { DirectDirection } from '@/lib/kinds';
 
 /**
  * Square icon-only footer button: same height as every control, no side padding. `px-0!` because Button's own
@@ -332,7 +335,29 @@ export function TxnBody({ d }: { d: TxnDetail }) {
         {!d.deletedAt ? <LockNote kind={kind} createdAt={d.createdAt} /> : null}
       </div>
 
-      {party ? (
+      {/* Direct payment: one plain-language block — who paid whom, both balances before → after, vaults untouched. */}
+      {kind === 'DIRECT_PAYMENT' && d.direction ? (
+        <div className="rounded-card bg-tint px-4 py-4">
+          <DirectPaymentBlock
+            text={describeDirectPayment(
+              {
+                direction: d.direction as DirectDirection,
+                customerName: d.customer?.name ?? '',
+                beneficiaryName: d.beneficiary?.name ?? '',
+                currency: cur,
+                amount: d.total,
+                amountUsd: d.totalUsd,
+                rate: d.rate,
+                custBalBeforeUsd: d.custBalBeforeUsd ?? '0',
+                benBalBeforeUsd: d.benBalBeforeUsd ?? '0',
+              },
+              t,
+            )}
+          />
+        </div>
+      ) : null}
+
+      {party && kind !== 'DIRECT_PAYMENT' ? (
         <div className="rounded-ctl bg-tint px-4 py-3">
           <p className="text-caption text-muted">{d.customer ? t('pos.customer') : t('nav.beneficiaries')}</p>
           <p className="bidi text-lead font-semibold text-ink">{party.name}</p>
@@ -401,7 +426,7 @@ export function TxnBody({ d }: { d: TxnDetail }) {
         </dl>
       ) : null}
 
-      {kind !== 'PROCESSING' ? (
+      {kind !== 'PROCESSING' && kind !== 'DIRECT_PAYMENT' ? (
         <dl className="divide-y divide-line-soft">
           <Row label={t('common.total')} strong>
             <span className="num">{fmtMoney(d.total, cur)}</span>
