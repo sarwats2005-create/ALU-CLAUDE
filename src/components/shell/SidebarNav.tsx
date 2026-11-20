@@ -17,28 +17,29 @@ import { SidebarTooltip } from './SidebarTooltip';
 
 type CanFn = (page: Page) => boolean;
 
-function filterEntry(entry: NavEntry, can: CanFn): NavEntry | null {
+function filterEntry(entry: NavEntry, can: CanFn, isOwner: boolean): NavEntry | null {
   if (entry.type === 'link') {
     if (entry.page && !can(entry.page)) return null;
+    if (entry.ownerOnly && !isOwner) return null;
     return entry;
   }
   if (!can(entry.page)) return null;
-  const children = entry.children.filter((c) => !c.page || can(c.page));
+  const children = entry.children.filter((c) => (!c.page || can(c.page)) && (!c.ownerOnly || isOwner));
   if (!children.length) return null;
   return { ...entry, children };
 }
 
-function filterSections(can: CanFn): NavSection[] {
+function filterSections(can: CanFn, isOwner: boolean): NavSection[] {
   return NAV_SECTIONS.map((s) => ({
     ...s,
-    entries: s.entries.map((e) => filterEntry(e, can)).filter((e): e is NavEntry => !!e),
+    entries: s.entries.map((e) => filterEntry(e, can, isOwner)).filter((e): e is NavEntry => !!e),
   })).filter((s) => s.entries.length > 0);
 }
 
 /** Which group ids contain the active route (for auto-expand). */
-export function activeNavGroupIds(pathname: string, can: CanFn): string[] {
+export function activeNavGroupIds(pathname: string, can: CanFn, isOwner = false): string[] {
   const ids: string[] = [];
-  for (const s of filterSections(can)) {
+  for (const s of filterSections(can, isOwner)) {
     for (const e of s.entries) {
       if (e.type === 'group' && groupHasActive(e, pathname)) ids.push(e.id);
     }
@@ -65,8 +66,8 @@ export function SidebarNav({
   onToggleGroup: (id: string) => void;
   onNavigate?: () => void;
 }) {
-  const { t, can } = useApp();
-  const sections = filterSections(can);
+  const { t, can, user } = useApp();
+  const sections = filterSections(can, user.isOwner);
 
   return (
     <nav aria-label={t('nav.menu')} className="scroll-thin flex-1 overflow-y-auto overflow-x-hidden px-2 py-1">

@@ -14,6 +14,7 @@ import {
   PackagePlus,
   CircleDollarSign,
   IdCard,
+  ArrowLeftRight,
   type LucideIcon,
 } from 'lucide-react';
 import { PAGE_HREF, type Page } from '@/lib/permissions';
@@ -31,6 +32,8 @@ export type NavLeaf = {
   page?: Page;
   match: PathMatch;
   short?: DictKey;
+  /** Shown to the owner only (staff never see it, whatever their permissions). */
+  ownerOnly?: boolean;
 };
 
 export type NavGroup = {
@@ -169,6 +172,7 @@ export const NAV_SECTIONS: NavSection[] = [
         children: [
           { id: 'vault-home', href: PAGE_HREF.vault, label: 'nav.vault', page: 'vault', match: vaultRoot, icon: Vault },
           { id: 'vault-dues', href: '/vault/dues', label: 'nav.dues', page: 'vault', match: prefix('/vault/dues'), icon: CircleDollarSign },
+          { id: 'vault-direct', href: '/direct-payments', label: 'nav.directPayments', page: 'vault', ownerOnly: true, match: prefix('/direct-payments'), icon: ArrowLeftRight },
         ],
       },
       {

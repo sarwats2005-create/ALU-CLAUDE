@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { LogOut, Ellipsis, Menu, PanelLeftClose, PanelLeftOpen, Info, X } from 'lucide-react';
+import { LogOut, Ellipsis, Menu, PanelLeftClose, PanelLeftOpen, Info, X, ArrowLeftRight } from 'lucide-react';
 import { AppProvider, useApp, type ClientUser } from '@/lib/client/app-context';
 import { api } from '@/lib/client/api';
 import { PAGES, PAGE_HREF, type Page } from '@/lib/permissions';
@@ -94,7 +94,7 @@ function Shell({ children }: { children: ReactNode }) {
     if (refocus) moreBtn.current?.focus({ preventScroll: true });
   }, []);
 
-  const activeGroups = useMemo(() => activeNavGroupIds(pathname, can), [pathname, can]);
+  const activeGroups = useMemo(() => activeNavGroupIds(pathname, can, user.isOwner), [pathname, can, user.isOwner]);
   const sidebar = useSidebarState(pathname, activeGroups);
 
   const allowed = PAGES.filter((p) => can(p));
@@ -364,6 +364,11 @@ function Shell({ children }: { children: ReactNode }) {
             </MenuLink>
           );
         })}
+        {user.isOwner ? (
+          <MenuLink as={Link} href="/direct-payments" current={pathname.startsWith('/direct-payments')} icon={<ArrowLeftRight className="h-5 w-5" aria-hidden="true" />}>
+            {t('nav.directPayments')}
+          </MenuLink>
+        ) : null}
         <MenuLink as={Link} href="/about" current={pathname === '/about'} icon={<Info className="h-5 w-5" aria-hidden="true" />}>
           {t('nav.about')}
         </MenuLink>
