@@ -114,7 +114,6 @@ export function AboutView({ live }: { live: AboutLive }) {
   // Every {placeholder} is filled from the enforced constants (RULES) or the live settings.
   const vals = useMemo<Record<string, string>>(
     () => ({
-      editHours: String(RULES.editWindowHours),
       eraseMin: String(RULES.eraseMinutes),
       pinTries: String(RULES.pinMaxTries),
       pinLock: String(RULES.pinLockMinutes),
@@ -185,7 +184,7 @@ export function AboutView({ live }: { live: AboutLive }) {
         <SummaryCell
           icon={<ReceiptText className="h-4 w-4" aria-hidden="true" />}
           label={t("about.editWindow")}
-          value={t("about.editWindowV", { n: RULES.editWindowHours })}
+          value={t("about.editWindowV")}
           sub={t("about.editWindowSub")}
         />
         <SummaryCell

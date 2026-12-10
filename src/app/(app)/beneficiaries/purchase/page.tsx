@@ -1,7 +1,5 @@
 import type { Metadata } from 'next';
-import { redirect } from 'next/navigation';
 import { guardPage } from '@/lib/server/page';
-import { isLocked } from '@/lib/lock';
 import { txnDetail } from '@/lib/server/q/history';
 import { PurchaseForm } from './PurchaseForm';
 
@@ -12,8 +10,7 @@ export default async function PurchasePage({ searchParams }: { searchParams: Pro
   await guardPage('beneficiaries');
   const sp = await searchParams;
   const d = sp.edit ? await txnDetail(sp.edit) : null;
-  // A locked invoice (older than 24 hours) can't be edited: send the user back to the invoice list.
-  if (d && d.kind === 'PURCHASE' && !d.deletedAt && isLocked(d.kind, d.createdAt)) redirect('/invoices');
+  // Invoices never lock: any purchase can be opened for editing at any time.
   const edit = d && d.kind === 'PURCHASE' && !d.deletedAt ? d : null;
   return <PurchaseForm key={edit?.id ?? 'new'} edit={edit} beneficiaryId={sp.beneficiary ?? null} productId={sp.product ?? null} />;
 }

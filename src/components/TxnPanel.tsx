@@ -11,7 +11,6 @@ import { fmtDate, fmtDateTime, fmtMonth } from '@/lib/dates';
 import { convert, D, fmtCost, fmtKg, fmtMoney, fmtNum, fmtPct, fmtPrice, rateLine, roundMoney } from '@/lib/money';
 import { KIND_PAGE, editHref, type Kind } from '@/lib/kinds';
 import { cx } from '@/lib/cx';
-import { isInvoiceKind, isLocked, remaining } from '@/lib/lock';
 import { removeInvoiceFile } from '@/lib/client/invoice-folder';
 import { docUrl, usePaper, type Paper } from '@/lib/client/paper';
 import { Dialog } from './Dialog';
@@ -22,6 +21,9 @@ import { RevertProcessingDialog } from './RevertProcessing';
 import { DirectPaymentBlock } from './DirectPaymentBlock';
 import { describeDirectPayment } from '@/lib/direct-payment-text';
 import type { DirectDirection } from '@/lib/kinds';
+
+/** An invoice is a sale or a purchase; only those two have a vault warning on edit. */
+const isInvoiceKind = (kind: string) => kind === 'SALE' || kind === 'PURCHASE';
 
 /**
  * Square icon-only footer button: same height as every control, no side padding. `px-0!` because Button's own
@@ -63,8 +65,8 @@ export function TxnPanelProvider({ children }: { children: ReactNode }) {
   };
 
   const kind = data?.kind as Kind | undefined;
-  // Sale and purchase invoices lock 24 hours after creation (the server refuses changes after that too).
-  const mayEdit = !!kind && can(KIND_PAGE[kind]) && !data?.deletedAt && !isLocked(kind, data!.createdAt);
+  // Sale and purchase invoices can be changed at any time (the edit form warns about the vault change).
+  const mayEdit = !!kind && can(KIND_PAGE[kind]) && !data?.deletedAt;
   const partyId = data?.customer?.id ?? data?.beneficiary?.id ?? null;
 
   async function doDelete() {
@@ -233,16 +235,6 @@ export function TxnPanelProvider({ children }: { children: ReactNode }) {
   );
 }
 
-/** Edit-window note for invoices: time left to edit/delete, or locked. */
-export function LockNote({ kind, createdAt }: { kind: string; createdAt: string }) {
-  const { t } = useApp();
-  if (!isInvoiceKind(kind)) return null;
-  const left = remaining(kind, createdAt);
-  if (!left) return <span className="text-meta text-muted">{t('invc.lockNote')}</span>;
-  const time = left.h ? t('invc.hm', { h: left.h, m: left.m }) : t('invc.m', { m: left.m });
-  return <span className="text-meta text-muted">{t('invc.openNote', { time })}</span>;
-}
-
 function PanelSkeleton() {
   return (
     <div className="flex flex-col gap-3" aria-busy="true">
@@ -332,7 +324,6 @@ export function TxnBody({ d }: { d: TxnDetail }) {
       <div className="flex flex-wrap items-center gap-2">
         {d.deletedAt ? <Badge tone={d.label === 'reverted' ? 'warning' : 'danger'}>{t(d.label === 'reverted' ? 'status.reverted' : 'status.deleted')}</Badge> : <Badge tone="brand">{t('status.recorded')}</Badge>}
         {d.isDemo ? <Badge tone="brand">{t('app.demo')}</Badge> : null}
-        {!d.deletedAt ? <LockNote kind={kind} createdAt={d.createdAt} /> : null}
       </div>
 
       {/* Direct payment: one plain-language block — who paid whom, both balances before → after, vaults untouched. */}

@@ -26,7 +26,6 @@ import {
 import { nextSku } from './catalog';
 import { asState, cleanMultiline, cleanText, currentRate, reqCurrency, reqDate, reqNonNegative, reqPositive } from './common';
 import { audit, jsonSafe } from './audit';
-import { isLocked } from '@/lib/lock';
 import { resolveInventoryId } from './inventories';
 import { notifyOwner } from './notify';
 
@@ -123,7 +122,6 @@ export async function loadForEdit(tx: Tx, id: string, kinds: TxnKind[], actor?: 
   const old = await tx.txn.findUnique({ where: { id }, include: { lines: true } });
   if (!old || old.deletedAt || !kinds.includes(old.kind)) throw notFound();
   if (actor) assertOwnDoc(actor, old);
-  if (isLocked(old.kind, old.createdAt)) throw new AppError(409, 'invc.locked', { number: old.number });
   return old;
 }
 
@@ -885,7 +883,6 @@ export async function deleteTxn(id: string, actor: Actor, opts: { revert?: boole
     // A processing run is undone only by "Revert to raw" (master PIN), never by a plain delete.
     if (t.kind === 'PROCESSING' && !opts.revert) throw new AppError(409, 'prc.useRevert');
     if (opts.revert && t.kind !== 'PROCESSING') throw notFound();
-    if (isLocked(t.kind, t.createdAt)) throw new AppError(409, 'invc.locked', { number: t.number });
     await lockParties(tx, [t.customerId, t.beneficiaryId]);
     await lockProducts(tx, [...t.lines.map((l) => l.productId), ...(t.productId ? [t.productId] : [])]);
     const snap = await snapshotTxn(tx, id);

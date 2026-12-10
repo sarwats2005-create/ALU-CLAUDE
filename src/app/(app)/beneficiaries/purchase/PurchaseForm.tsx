@@ -19,6 +19,7 @@ import { Button, Card, Field, Input, PageHeader, Segmented, Select, Textarea } f
 import { Combobox, type Option } from '@/components/Combobox';
 import { DateInput } from '@/components/DateInput';
 import { Dialog, EditingBanner } from '@/components/Dialog';
+import { EditVaultWarning } from '@/components/EditVaultWarning';
 import { PartyFormDialog } from '@/components/PartyForm';
 import { useToast } from '@/components/Toast';
 import { useMoneyGuard } from '@/components/MoneyGuard';
@@ -72,6 +73,7 @@ export function PurchaseForm({ edit, beneficiaryId, productId }: { edit: TxnDeta
   const [noteOpen, setNoteOpen] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
+  const [warnOpen, setWarnOpen] = useState(false);
   const guard = useMoneyGuard();
   const [addBen, setAddBen] = useState<string | null>(null);
   const [addType, setAddType] = useState<string | null>(null);
@@ -102,6 +104,17 @@ export function PurchaseForm({ edit, beneficiaryId, productId }: { edit: TxnDeta
   const before = ben ? D(ben.data.balance).minus(oldEffect) : null;
   const after = before ? before.plus(totalUsd).minus(cashUsd) : null;
 
+  // An edit puts back what the invoice moved and takes the new amounts, so vault cash moves when the total,
+  // the cash paid or the currency changes. These rows show the amounts before and after.
+  const moneyChanged = () => !!edit && (!D(edit.total).eq(total) || !D(edit.cashPaid).eq(split.paid) || edit.currency !== currency);
+  const warnRows = edit
+    ? [
+        { label: t('common.total'), before: fmtMoney(edit.total, edit.currency), after: fmtMoney(total, currency) },
+        { label: t('pay.inUsd'), before: fmtMoney(edit.paidUsd), after: fmtMoney(split.usd) },
+        { label: t('pay.inIqd'), before: fmtMoney(edit.paidIqd), after: fmtMoney(split.iqd) },
+      ]
+    : [];
+
   async function submit(e: FormEvent) {
     e.preventDefault();
     const er: Record<string, string> = {};
@@ -127,6 +140,15 @@ export function PurchaseForm({ edit, beneficiaryId, productId }: { edit: TxnDeta
       toast.error(t('err.fixFields'));
       return;
     }
+    // An invoice edit changes vault cash: confirm first, with the amounts before and after.
+    if (edit && moneyChanged()) {
+      setWarnOpen(true);
+      return;
+    }
+    await save();
+  }
+
+  async function save() {
     setBusy(true);
     const res = await guard.send<{ id: string; number: string }>(edit ? `/api/purchases/${edit.id}` : '/api/purchases', {
       method: edit ? 'PUT' : 'POST',
@@ -379,6 +401,19 @@ export function PurchaseForm({ edit, beneficiaryId, productId }: { edit: TxnDeta
         </aside>
       </form>
 
+      {edit ? (
+        <EditVaultWarning
+          open={warnOpen}
+          number={edit.number}
+          rows={warnRows}
+          onCancel={() => setWarnOpen(false)}
+          onConfirm={async () => {
+            setWarnOpen(false);
+            await save();
+          }}
+          busy={busy}
+        />
+      ) : null}
       <PartyFormDialog
         kind="beneficiary"
         open={addBen !== null}

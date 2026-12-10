@@ -9,7 +9,6 @@ import { api } from '@/lib/client/api';
 import { useRemote } from '@/lib/client/use-remote';
 import { fmtDate } from '@/lib/dates';
 import { describeDirectPayment } from '@/lib/direct-payment-text';
-import { isLocked } from '@/lib/lock';
 import { Card, IconButton, PageHeader } from '@/components/ui';
 import { DataTable, Pager, SearchBox, useListState, type Column } from '@/components/DataTable';
 import { DateRange } from '@/components/DateInput';
@@ -69,11 +68,9 @@ export function DirectPaymentsView({ editId }: { editId: string | null }) {
       <IconButton label={t('common.view')} onClick={() => panel.open(r.id)}>
         <Eye className="h-4 w-4" aria-hidden="true" />
       </IconButton>
-      {!isLocked('DIRECT_PAYMENT', r.createdAt) ? (
-        <IconButton label={t('common.edit')} onClick={() => void startEdit(r.id)}>
-          <Pencil className="h-4 w-4" aria-hidden="true" />
-        </IconButton>
-      ) : null}
+      <IconButton label={t('common.edit')} onClick={() => void startEdit(r.id)}>
+        <Pencil className="h-4 w-4" aria-hidden="true" />
+      </IconButton>
     </span>
   );
 

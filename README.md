@@ -22,9 +22,9 @@ alu-factory/
 │  │
 │  ├─ shared/          USED BY BOTH SIDES — pure code, no database, no browser
 │  │  ├─ money.ts, dates.ts, format.ts, conversion.ts   numbers, currency, rates, dates
-│  │  ├─ rules.ts      every limit the app enforces (24 h invoice lock, PIN tries, backups…)
+│  │  ├─ rules.ts      every limit the app enforces (PIN tries, backups…)
 │  │  ├─ about.ts      the text of the "How the app works" page
-│  │  ├─ permissions.ts, kinds.ts, lock.ts
+│  │  ├─ permissions.ts, kinds.ts
 │  │  └─ i18n/         English + Kurdish (Sorani) text
 │  │
 │  └─ app/             ROUTING ONLY (Next.js needs this folder)

@@ -3,7 +3,7 @@ import { FileText as PageIcon } from 'lucide-react';
 import { HeroDocs } from '@/components/hero-art';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Clock, Eraser, Eye, FileDown, FileSpreadsheet, FolderCheck, HandCoins, Loader2, FolderOpen, FolderX, Lock, PackagePlus, Pencil, ReceiptText, ShoppingCart, Trash2 } from 'lucide-react';
+import { Eraser, Eye, FileDown, FileSpreadsheet, FolderCheck, HandCoins, Loader2, FolderOpen, FolderX, PackagePlus, Pencil, ReceiptText, ShoppingCart, Trash2 } from 'lucide-react';
 import type { TxnRow } from '@/lib/server/q/history';
 import { useApp } from '@/lib/client/app-context';
 import { useRemote } from '@/lib/client/use-remote';
@@ -14,7 +14,6 @@ import { useRouter } from 'next/navigation';
 import { fmtDate, fmtDateTime } from '@/lib/dates';
 import { fmtKg, fmtMoney } from '@/lib/money';
 import { KIND_PAGE, editHref, type Kind } from '@/lib/kinds';
-import { EDIT_WINDOW_MS, remaining } from '@/lib/lock';
 import { FOLDER_EVENT, allowAccess, chooseFolder, folderState, removeInvoiceFile, stopAutoSave, type FolderState } from '@/lib/client/invoice-folder';
 import { cx } from '@/lib/cx';
 import { Badge, Button, Card, PageHeader, Segmented } from '@/components/ui';
@@ -26,18 +25,8 @@ import { useTxnPanel } from '@/components/TxnPanel';
 import { useToast } from '@/components/Toast';
 import { useErase } from '@/components/EraseMode';
 
-/** Re-renders every 30 seconds so countdowns move and buttons disappear the moment an invoice locks. */
-function useNow(ms = 30000) {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const id = window.setInterval(() => setNow(Date.now()), ms);
-    return () => window.clearInterval(id);
-  }, [ms]);
-  return now;
-}
-
 type Book = 'sale' | 'purchase';
-type Counts = { all: number; open: number; other: number; owed: number; owedUsd: string };
+type Counts = { all: number; other: number; owed: number; owedUsd: string };
 
 /** Sales and purchase invoices are two separate books: one tab each, own summary, own columns, own button. */
 export function InvoicesView({ initialType }: { initialType: Book }) {
@@ -46,10 +35,9 @@ export function InvoicesView({ initialType }: { initialType: Book }) {
   const toast = useToast();
   const panel = useTxnPanel();
   const erase = useErase();
-  const now = useNow();
   const [paper, setPaper] = usePaper();
   const [busy, setBusy] = useState<string | null>(null);
-  const L = useListState('created', 'desc', { type: initialType, lock: '', pay: '', from: '', to: '' });
+  const L = useListState('created', 'desc', { type: initialType, pay: '', from: '', to: '' });
   const book: Book = L.filters.type === 'purchase' ? 'purchase' : 'sale';
   const isSale = book === 'sale';
   const { data, loading } = useRemote<{ total: number; rows: TxnRow[]; counts: Counts }>(`/api/invoices${L.query}`, { keepPrevious: true });
@@ -60,15 +48,11 @@ export function InvoicesView({ initialType }: { initialType: Book }) {
   }, [k]);
   const switchBook = (b: Book) => {
     if (b === book) return;
-    L.setFilter('lock', '');
     L.setFilter('pay', '');
     L.setFilter('type', b);
     router.replace(`/invoices?type=${b}`, { scroll: false });
   };
-  const toggle = (key: 'lock' | 'pay', v: string) => {
-    L.setFilter(key === 'lock' ? 'pay' : 'lock', '');
-    L.setFilter(key, L.filters[key] === v ? '' : v);
-  };
+  const togglePay = () => L.setFilter('pay', L.filters.pay === 'owed' ? '' : 'owed');
   async function pdf(r: TxnRow) {
     setBusy(r.id);
     const res = await downloadFile(docUrl(r.id, 'pdf', paper), `${r.number}.pdf`);
@@ -83,31 +67,8 @@ export function InvoicesView({ initialType }: { initialType: Book }) {
     else toast.error(res.error || t('err.generic'));
   }
 
-  const mayChange = (r: TxnRow) => can(KIND_PAGE[r.kind as Kind]) && !!remaining(r.kind, r.createdAt, now);
-
-  function windowCell(r: TxnRow) {
-    const left = remaining(r.kind, r.createdAt, now);
-    if (!left)
-      return (
-        <Badge tone="neutral" className="gap-1">
-          <Lock className="h-3 w-3" aria-hidden="true" />
-          {t('invc.lockedBadge')}
-        </Badge>
-      );
-    const time = left.h ? t('invc.hm', { h: left.h, m: left.m }) : t('invc.m', { m: left.m });
-    const pct = Math.max(2, Math.round((left.ms / EDIT_WINDOW_MS) * 100));
-    return (
-      <span className="block min-w-[104px] whitespace-nowrap">
-        <span dir="auto" className={cx('block text-meta font-semibold tabular-nums', left.h < 2 ? 'text-warning-ink' : 'text-ink')}>{t('invc.left', { time })}</span>
-        <span className="mt-1 block h-1 w-full overflow-hidden rounded-full bg-tint" aria-hidden="true">
-          <span className={cx('block h-full rounded-full', left.h < 2 ? 'bg-warning' : 'bg-brand')} style={{ width: `${pct}%` }} />
-        </span>
-      </span>
-    );
-  }
-
   function actionsCell(r: TxnRow) {
-    const open = mayChange(r);
+    const open = can(KIND_PAGE[r.kind as Kind]);
     const btn = 'inline-flex h-14 w-14 items-center justify-center rounded-ctl text-muted transition-colors hover:bg-tint hover:text-ink';
     return (
       <span className="flex items-center justify-end gap-0.5">
@@ -195,7 +156,6 @@ export function InvoicesView({ initialType }: { initialType: Book }) {
         </span>
       ),
     },
-    { key: 'window', label: t('invc.window'), render: (r) => windowCell(r) },
     // Pinned to the edge so the buttons stay reachable when a narrow screen scrolls the table sideways.
     { key: 'actions', label: <span className="sr-only">{t('common.actions')}</span>, align: 'end', className: 'sticky end-0 bg-surface', render: (r) => actionsCell(r) },
   ];
@@ -251,17 +211,14 @@ export function InvoicesView({ initialType }: { initialType: Book }) {
       {/* Only when the folder needs you does it come first; otherwise it waits at the bottom. */}
       <FolderBar when="attention" />
       {/* Summary = filter for this book. */}
-      <SummaryStrip cols={3} className="mb-5">
+      <SummaryStrip cols={2} className="mb-5">
         <SummaryCell
           icon={<ReceiptText className="h-[18px] w-[18px]" aria-hidden="true" />}
           label={isSale ? t('invc.allSales') : t('invc.allPurchases')}
           value={k ? String(k.all) : '—'}
           sub={t('party.showAll')}
-          active={!L.filters.lock && !L.filters.pay}
-          onClick={() => {
-            L.setFilter('lock', '');
-            L.setFilter('pay', '');
-          }}
+          active={!L.filters.pay}
+          onClick={() => L.setFilter('pay', '')}
         />
         <SummaryCell
           icon={<HandCoins className="h-[18px] w-[18px]" aria-hidden="true" />}
@@ -270,15 +227,7 @@ export function InvoicesView({ initialType }: { initialType: Book }) {
           tone={k && k.owed > 0 ? 'danger' : undefined}
           sub={t('invc.owedN', { n: k?.owed ?? 0 })}
           active={L.filters.pay === 'owed'}
-          onClick={() => toggle('pay', 'owed')}
-        />
-        <SummaryCell
-          icon={<Clock className="h-[18px] w-[18px]" aria-hidden="true" />}
-          label={t('invc.lockOpen')}
-          value={k ? String(k.open) : '—'}
-          sub={t('invc.openSub')}
-          active={L.filters.lock === 'open'}
-          onClick={() => toggle('lock', 'open')}
+          onClick={togglePay}
         />
       </SummaryStrip>
       <Card className="overflow-hidden">
@@ -325,8 +274,7 @@ export function InvoicesView({ initialType }: { initialType: Book }) {
                   {r.status === 'paid' ? <span className="text-caption text-muted">{t('status.paid')}</span> : <Badge tone={statusTone(r.status)}>{t(`status.${r.status}` as 'status.paid')}</Badge>}
                 </span>
               </span>
-              <span className="flex items-center justify-between gap-3">
-                {windowCell(r)}
+              <span className="flex items-center justify-end gap-3">
                 {actionsCell(r)}
               </span>
             </span>

@@ -48,10 +48,6 @@ export type HistoryFilters = {
   customerId?: string;
   beneficiaryId?: string;
   kinds?: TxnKind[];
-  /** Created at or after this moment (still inside the invoice edit window). */
-  createdFrom?: Date;
-  /** Created before this moment (edit window over). */
-  createdBefore?: Date;
   /** Only documents with money still owed on them (total > cash paid). */
   owed?: boolean;
   /** Only documents this user created (staff without "see everyone's activity"). */
@@ -76,8 +72,6 @@ export function historyWhere(f: HistoryFilters): Sql {
                     OR EXISTS (SELECT 1 FROM "Product" p WHERE p.id = t."productId" AND p."typeId" = ${f.typeId}))`);
   if (isValidIsoDate(f.from)) conds.push(sql`t.date >= ${f.from}::date`);
   if (isValidIsoDate(f.to)) conds.push(sql`t.date <= ${f.to}::date`);
-  if (f.createdFrom) conds.push(sql`t."createdAt" >= ${f.createdFrom}`);
-  if (f.createdBefore) conds.push(sql`t."createdAt" < ${f.createdBefore}`);
   if (f.owed) conds.push(sql`t.total > t."cashPaid"`);
   if (f.createdById) conds.push(sql`t."createdById" = ${f.createdById}`);
   if (f.hideVaultOf)

@@ -10,8 +10,6 @@
 // `npm run rules:check` fails while rule code has changed but the About page hasn't been updated.
 
 export const RULES = {
-  /** Sale / purchase invoices can be edited or deleted for this long after they are created. Then locked for everyone. */
-  editWindowHours: 24,
   /** Erase mode stays on this long after the PIN is entered. */
   eraseMinutes: 10,
   /** Wrong PIN tries (erase / master / expense PIN) before the PIN is locked… */

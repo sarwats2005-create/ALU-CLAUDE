@@ -10,7 +10,7 @@
 //     from the live settings (exchange rate, alert limits…), so the page always shows what the app really does.
 //   • **double stars** make words bold.
 //
-// Placeholders: {editHours} {eraseMin} {pinTries} {pinLock} {loginTries} {loginWindow} {dailyHours}
+// Placeholders: {eraseMin} {pinTries} {pinLock} {loginTries} {loginWindow} {dailyHours}
 //   {keepDaily} {keepOther} {folderDays} {pinMin} {pinMax} {skuExample} {rate} {lowStock} {custDue} {benDue}
 //   {overdueDays} {vaultMinUsd} {vaultMinIqd} {expVault} {expPin}
 
@@ -95,7 +95,7 @@ export const ABOUT_SECTIONS: AboutSection[] = [
       ['**Total − cash** becomes debt on the customer.', '**کۆی گشتی − کاش** دەبێتە قەرز لەسەر کڕیار.'],
       ['Stock goes down. You cannot sell more kg than is in stock.', 'کۆگا کەم دەبێتەوە. ناتوانیت زیاتر لەو کیلۆیەی لە کۆگادایە بفرۆشیت.'],
       ['**Cost of goods (COGS)** = kg × the average cost per kg at that moment. **Profit** = sale price − COGS.', '**تێچووی کاڵا (COGS)** = کیلۆ × تێکڕای تێچووی کیلۆ لەو ساتەدا. **قازانج** = نرخی فرۆشتن − تێچوو.'],
-      ['The invoice can be edited or deleted for **{editHours} hours**, then it locks.', 'پسوولەکە بۆ ماوەی **{editHours} کاتژمێر** دەستکاری یان دەسڕدرێتەوە، پاشان قفڵ دەبێت.'],
+      ['The invoice can be edited or deleted **at any time**. Every edit asks for confirmation first, because it changes vault cash.', 'پسوولەکە **هەر کاتێک** دەستکاری یان دەسڕدرێتەوە. هەر دەستکارییەک پێشتر داواکاری پشتڕاستکردنەوە دەکات، چونکە کاشی قاسە دەگۆڕێت.'],
     ],
   },
   {
@@ -110,7 +110,7 @@ export const ABOUT_SECTIONS: AboutSection[] = [
       ['**Cash paid** can be split: the USD part leaves the USD vault, the IQD part leaves the IQD vault (IQD counted at the invoice\'s rate). If a vault is short you are warned (unpaid due).', '**کاشی دراو** دەتوانرێت دابەش بکرێت: بەشی دۆلار لە قاسەی دۆلار و بەشی دینار لە قاسەی دینار دەردەچێت (دینار بە نرخی پسوولەکە). ئەگەر قاسەیەک کەم بێت ئاگادار دەکرێیتەوە (قەرزی نەدراو).'],
       ['**Total − cash paid** becomes what the factory owes the supplier.', '**کۆی گشتی − کاشی دراو** دەبێتە قەرزی کارگە بۆ دابینکەر.'],
       ['A purchase whose goods were already sold cannot be deleted (stock would go below zero). The app names the sales that block it.', 'کڕینێک کە کاڵاکەی فرۆشراوە ناسڕدرێتەوە (کۆگا دەچێتە ژێر سفر). ئەپەکە ئەو فرۆشتنانە ناو دەبات کە ڕێگرن.'],
-      ['Purchase invoices lock after **{editHours} hours**, like sales.', 'پسوولەی کڕین دوای **{editHours} کاتژمێر** قفڵ دەبێت، وەک فرۆشتن.'],
+      ['Purchase invoices can be edited or deleted at any time, like sales.', 'پسوولەی کڕین وەک فرۆشتن هەر کاتێک دەستکاری دەکرێت یان دەسڕدرێتەوە.'],
     ],
   },
   {
@@ -233,11 +233,11 @@ export const ABOUT_SECTIONS: AboutSection[] = [
     icon: 'invoices',
     pages: ['invoices', 'pos', 'beneficiaries'],
     title: ['Invoices & documents', 'پسوولە و بەڵگەکان'],
-    summary: ['The edit window, the lock, and the PDF files.', 'ماوەی دەستکاری، قفڵ و فایلی PDF.'],
+    summary: ['Editing at any time, the vault warning, and the PDF files.', 'دەستکاری لە هەر کاتێکدا، ئاگادارکردنەوەی قاسە و فایلی PDF.'],
     rules: [
       ['Sales invoices and purchase invoices are listed separately.', 'پسوولەی فرۆشتن و پسوولەی کڕین بە جیا لیست دەکرێن.'],
-      ['Sale and purchase invoices can be edited or deleted for **{editHours} hours** after they are created. After that they are locked for everyone, the owner included.', 'پسوولەی فرۆشتن و کڕین بۆ ماوەی **{editHours} کاتژمێر** دوای دروستکردن دەستکاری یان دەسڕدرێنەوە. دوای ئەوە بۆ هەمووان قفڵ دەبن، خاوەنیش.'],
-      ['Payments, vault operations, processing and expenses do not lock.', 'پارەدان، کارەکانی قاسە، پرۆسێسکردن و خەرجییەکان قفڵ نابن.'],
+      ['Sale and purchase invoices can be edited or deleted **at any time**, by anyone who can open their page. There is no time limit and nothing locks.', 'پسوولەی فرۆشتن و کڕین **هەر کاتێک** دەستکاری یان دەسڕدرێنەوە، لەلایەن هەر کەسێک کە دەستی بە پەڕەکەی دەگات. هیچ سنوورێکی کات نییە و هیچ شتێک قفڵ نابێت.'],
+      ['Saving an edit asks for confirmation first, because the edit puts back what the invoice moved before and then takes the new amounts: vault cash changes by the difference, and the customer or supplier balance and stock change too.', 'پاشەکەوتکردنی دەستکاری پێشتر داواکاری پشتڕاستکردنەوە دەکات، چونکە دەستکاری ئەوەی پسوولەکە پێشتر جووڵاندوویەتی دەگەڕێنێتەوە و پاشان بڕە نوێیەکان دەردەهێنێت: کاشی قاسە بەپێی جیاوازییەکە دەگۆڕێت، و باڵانسی کڕیار یان دابینکەر و کۆگایش دەگۆڕێن.'],
       ['PDFs can be printed on **A4 or A5**. The paper you choose is remembered on this device.', 'PDF دەتوانرێت لەسەر **A4 یان A5** چاپ بکرێت. ئەو کاغەزەی هەڵیدەبژێریت لەسەر ئەم ئامێرە لەبیر دەکرێت.'],
       ['Each invoice can be saved automatically as a PDF named by its number into a folder you choose on this computer (Chrome / Edge).', 'هەر پسوولەیەک دەتوانرێت خۆکار وەک PDF بە ناوی ژمارەکەی لە فۆڵدەرێکی ئەم کۆمپیوتەرە پاشەکەوت بکرێت (Chrome / Edge).'],
     ],
@@ -316,7 +316,7 @@ export const ABOUT_SECTIONS: AboutSection[] = [
     rules: [
       ['Owner only: **Ctrl + Alt + R** and the master PIN. It stays on for **{eraseMin} minutes** and turns off on reload.', 'تەنها خاوەن: **Ctrl + Alt + R** و PINی سەرەکی. بۆ **{eraseMin} خولەک** چالاک دەمێنێت و بە نوێکردنەوەی پەڕە دەکوژێتەوە.'],
       ['Erases transactions (after reversing their effects), customer accounts with all their transactions, a product\'s whole stock history (Inventory), restore points (Settings → Backup), audit lines and deleted (voided) documents.', 'مامەڵەکان (دوای گەڕاندنەوەی کاریگەرییەکانیان)، هەژماری کڕیار لەگەڵ هەموو مامەڵەکانی، هەموو مێژووی کۆگای بەرهەمێک (کۆگا)، خاڵەکانی گەڕاندنەوە (ڕێکخستنەکان ← باکئەپ)، دێڕی چاودێری و بەڵگە سڕاوەکان لادەبات.'],
-      ['It leaves no trace, and it works on locked invoices too.', 'هیچ شوێنپێیەک ناهێڵێتەوە، و لەسەر پسوولە قفڵکراوەکانیش کار دەکات.'],
+      ['It leaves no trace.', 'هیچ شوێنپێیەک ناهێڵێتەوە.'],
       ['The master PIN is changeable ({pinMin}–{pinMax} digits) and locks for {pinLock} minutes after {pinTries} wrong tries.', 'PINی سەرەکی دەگۆڕدرێت ({pinMin}–{pinMax} ژمارە) و دوای {pinTries} هەڵە بۆ {pinLock} خولەک قفڵ دەبێت.'],
     ],
   },
@@ -324,6 +324,14 @@ export const ABOUT_SECTIONS: AboutSection[] = [
 
 /** Newest first. Add an entry here whenever a rule is added, changed or removed. */
 export const ABOUT_CHANGELOG: AboutChange[] = [
+  {
+    version: '2.5',
+    date: '2026-12-10',
+    items: [
+      { type: 'removed', text: ['The 24-hour invoice edit window. Invoices no longer lock: a sale or purchase invoice can be edited or deleted at any time.', 'ماوەی ٢٤ کاتژمێری دەستکاری پسوولە. پسوولەکان ئیتر قفڵ نابن: پسوولەی فرۆشتن یان کڕین هەر کاتێک دەستکاری یان دەسڕدرێنەوە.'] },
+      { type: 'added', text: ['Every invoice edit asks for confirmation first and shows the amounts before and after, because the edit changes vault cash, the customer or supplier balance and stock.', 'هەر دەستکارییەکی پسوولە پێشتر داواکاری پشتڕاستکردنەوە دەکات و بڕی پێش و دوای پیشان دەدات، چونکە دەستکاری کاشی قاسە، باڵانسی کڕیار یان دابینکەر و کۆگا دەگۆڕێت.'] },
+    ],
+  },
   {
     version: '2.4',
     date: '2026-11-20',

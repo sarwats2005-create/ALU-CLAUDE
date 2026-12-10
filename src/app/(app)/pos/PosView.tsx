@@ -22,6 +22,7 @@ import { docUrl } from '@/lib/client/paper';
 import { Combobox, type Option } from '@/components/Combobox';
 import { DateInput } from '@/components/DateInput';
 import { EditingBanner, Dialog } from '@/components/Dialog';
+import { EditVaultWarning } from '@/components/EditVaultWarning';
 import { PartyFormDialog } from '@/components/PartyForm';
 import { useToast } from '@/components/Toast';
 import { useMoneyGuard } from '@/components/MoneyGuard';
@@ -56,6 +57,7 @@ export function PosView({ edit, customerId }: { edit: TxnDetail | null; customer
   const [noteOpen, setNoteOpen] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
+  const [warnOpen, setWarnOpen] = useState(false);
   const guard = useMoneyGuard();
   const [addOpen, setAddOpen] = useState<string | null>(null);
   const [done, setDone] = useState<{ id: string; number: string; updated: boolean } | null>(null);
@@ -120,6 +122,17 @@ export function PosView({ edit, customerId }: { edit: TxnDetail | null; customer
   const newBal = prevBal ? prevBal.plus(totalUsd).minus(cashUsd) : null;
   const paidPct = total.gt(0) ? Dec.min(100, cashD.div(total).times(100)) : new Dec(0);
 
+  // An edit puts back what the invoice moved and takes the new amounts, so vault cash moves when the total,
+  // the cash paid or the currency changes. These rows show the amounts before and after.
+  const moneyChanged = () => !!edit && (!D(edit.total).eq(total) || !D(edit.cashPaid).eq(cashD) || edit.currency !== currency);
+  const warnRows = edit
+    ? [
+        { label: t('common.total'), before: fmtMoney(edit.total, edit.currency), after: fmtMoney(total, currency) },
+        { label: t('pay.inUsd'), before: fmtMoney(edit.paidUsd), after: fmtMoney(split.usd) },
+        { label: t('pay.inIqd'), before: fmtMoney(edit.paidIqd), after: fmtMoney(split.iqd) },
+      ]
+    : [];
+
   function validate(): Record<string, string> {
     const e: Record<string, string> = {};
     if (!customer) e.customerId = t('v.customerRequired');
@@ -160,6 +173,15 @@ export function PosView({ edit, customerId }: { edit: TxnDetail | null; customer
       first?.focus();
       return;
     }
+    // An invoice edit changes vault cash: confirm first, with the amounts before and after.
+    if (edit && moneyChanged()) {
+      setWarnOpen(true);
+      return;
+    }
+    await save();
+  }
+
+  async function save() {
     setBusy(true);
     const payload = {
       date,
@@ -409,6 +431,19 @@ export function PosView({ edit, customerId }: { edit: TxnDetail | null; customer
         onSaved={(p) => setCustomer(customerOption({ id: p.id, name: p.name, phone: p.phone ?? '', balance: '0' }))}
       />
 
+      {edit ? (
+        <EditVaultWarning
+          open={warnOpen}
+          number={edit.number}
+          rows={warnRows}
+          onCancel={() => setWarnOpen(false)}
+          onConfirm={async () => {
+            setWarnOpen(false);
+            await save();
+          }}
+          busy={busy}
+        />
+      ) : null}
       <InvoiceReady done={done} onNext={resetForNext} />
     </div>
   );

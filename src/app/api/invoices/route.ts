@@ -2,7 +2,6 @@ import { NextResponse } from 'next/server';
 import type { TxnKind } from '@prisma/client';
 import { route, listParams } from '@/lib/server/api';
 import { HISTORY_SORT, listHistory } from '@/lib/server/q/history';
-import { EDIT_WINDOW_MS } from '@/lib/lock';
 import { prisma } from '@/lib/db';
 import { fmtCell } from '@/lib/format';
 import { t } from '@/lib/i18n';
@@ -13,9 +12,8 @@ import { seesAll } from '@/lib/permissions';
 
 /**
  * Sales invoices OR purchase invoices for the Invoices page (type=sale|purchase — always one kind, they are
- * separate books). Filters: lock=open|locked (24-hour edit window), pay=owed (money still owed), from/to,
- * search. ?format=csv exports every matching row. Each row carries createdAt for the edit countdown; the
- * server enforces the lock on every edit and delete regardless.
+ * separate books). Filters: pay=owed (money still owed), from/to, search. ?format=csv exports every matching
+ * row. Invoices never lock: any of them can be edited or deleted at any time.
  */
 export const GET = route({ pages: ['invoices'] }, async ({ url, lang, user }) => {
   const csv = url.searchParams.get('format') === 'csv';
@@ -23,8 +21,6 @@ export const GET = route({ pages: ['invoices'] }, async ({ url, lang, user }) =>
   const p = listParams(url, HISTORY_SORT, 'created', 'desc');
   const sp = url.searchParams;
   const kind: TxnKind = sp.get('type') === 'purchase' ? 'PURCHASE' : 'SALE';
-  const lock = sp.get('lock');
-  const cutoff = new Date(Date.now() - EDIT_WINDOW_MS);
   // Staff see only the invoices they made, unless the owner lets them see everyone's invoice activity.
   const own = seesAll(user, 'invoices') ? undefined : user.id;
   const list = await listHistory(
@@ -36,7 +32,6 @@ export const GET = route({ pages: ['invoices'] }, async ({ url, lang, user }) =>
       to: sp.get('to') ?? undefined,
       owed: sp.get('pay') === 'owed',
       createdById: own,
-      ...(lock === 'open' ? { createdFrom: cutoff } : lock === 'locked' ? { createdBefore: cutoff } : {}),
     },
     p,
   );
@@ -75,9 +70,8 @@ export const GET = route({ pages: ['invoices'] }, async ({ url, lang, user }) =>
   // Summary for this book (and the size of the other one, for its tab).
   const mine = own ? { createdById: own } : {};
   const live = { deletedAt: null, kind, ...mine };
-  const [all, open, other, owed] = await Promise.all([
+  const [all, other, owed] = await Promise.all([
     prisma.txn.count({ where: live }),
-    prisma.txn.count({ where: { ...live, createdAt: { gte: cutoff } } }),
     prisma.txn.count({ where: { deletedAt: null, kind: kind === 'SALE' ? 'PURCHASE' : 'SALE', ...mine } }),
     own
       ? prisma.$queryRaw<{ n: bigint; usd: string | null }[]>`
@@ -87,5 +81,5 @@ export const GET = route({ pages: ['invoices'] }, async ({ url, lang, user }) =>
           SELECT COUNT(*) AS n, SUM("totalUsd" - "cashPaidUsd")::text AS usd
           FROM "Txn" WHERE "deletedAt" IS NULL AND kind = ${kind}::"TxnKind" AND total > "cashPaid"`,
   ]);
-  return { ...list, counts: { all, open, other, owed: Number(owed[0]?.n ?? 0), owedUsd: owed[0]?.usd ?? '0' } };
+  return { ...list, counts: { all, other, owed: Number(owed[0]?.n ?? 0), owedUsd: owed[0]?.usd ?? '0' } };
 });

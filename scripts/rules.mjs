@@ -18,7 +18,6 @@ const ABOUT = 'src/lib/about.ts';
 /** Files that decide how money, stock, access and safety rules behave. */
 const WATCH = [
   'src/lib/rules.ts',
-  'src/lib/lock.ts',
   'src/lib/money.ts',
   'src/lib/conversion.ts',
   'src/lib/kinds.ts',
