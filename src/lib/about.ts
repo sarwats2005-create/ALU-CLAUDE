@@ -325,6 +325,26 @@ export const ABOUT_SECTIONS: AboutSection[] = [
 /** Newest first. Add an entry here whenever a rule is added, changed or removed. */
 export const ABOUT_CHANGELOG: AboutChange[] = [
   {
+    version: '2.7',
+    date: '2026-12-10',
+    items: [
+      {
+        type: 'changed',
+        text: [
+          'Hawrê has his own picture, reads the settings, vaults, stock and dues fresh on every question, and keeps the past chats in a list beside the talk. The list is saved in this browser only.',
+          'هاوڕێ وێنەی تایبەتی خۆی هەیە، لە هەر پرسیارێکدا ڕێکخستنەکان، قاسەکان، کۆگا و قەرزەکان بە نوێ دەخوێنێتەوە، و گفتوگۆکانی پێشوو لە لیستێکدا لەتەنیشت گفتوگۆکە دەپارێزێت. لیستەکە تەنها لەم وێبگەڕەدا پاشەکەوت دەکرێت.',
+        ],
+      },
+    ],
+  },
+  {
+    version: '2.6',
+    date: '2026-12-10',
+    items: [
+      { type: 'added', text: ['**Hawrê**, the assistant: a friendly helper in the corner of every page and a full page of its own. It answers questions about the app from these same rules, in Kurdish or English. It can read the numbers your permissions allow, but it never changes anything.', '**هاوڕێ**، یاریدەدەر: یارمەتیدەرێکی دڵخۆش لە گۆشەی هەموو پەڕەیەک و پەڕەیەکی تایبەتی خۆی. وەڵامی پرسیارەکان لەبارەی ئەپەکە لە هەمان ئەم یاسایانەوە دەداتەوە، بە کوردی یان ئینگلیزی. ئەو ژمارانە دەخوێنێتەوە کە دەسەڵاتت بۆی هەیە، بەڵام هەرگیز هیچ ناگۆڕێت.'] },
+    ],
+  },
+  {
     version: '2.5',
     date: '2026-12-10',
     items: [

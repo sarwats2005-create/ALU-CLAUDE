@@ -1,6 +1,6 @@
 {
-  "version": "2.5",
-  "about": "5dc8d68bc3f17c03",
+  "version": "2.7",
+  "about": "ba18312ccb18c272",
   "files": {
     "src/lib/rules.ts": "6b334b57dca66c49",
     "src/lib/money.ts": "00655077608d7108",

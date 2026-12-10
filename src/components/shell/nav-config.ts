@@ -15,6 +15,7 @@ import {
   CircleDollarSign,
   IdCard,
   ArrowLeftRight,
+  Sparkles,
   type LucideIcon,
 } from 'lucide-react';
 import { PAGE_HREF, type Page } from '@/lib/permissions';
@@ -205,6 +206,14 @@ export const NAV_SECTIONS: NavSection[] = [
     id: 'help',
     label: 'nav.sectionHelp',
     entries: [
+      {
+        type: 'link',
+        id: 'assistant',
+        href: '/assistant',
+        label: 'nav.assistant',
+        icon: Sparkles,
+        match: exact('/assistant'),
+      },
       {
         type: 'link',
         id: 'about',

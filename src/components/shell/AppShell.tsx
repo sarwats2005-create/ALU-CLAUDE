@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { LogOut, Ellipsis, Menu, PanelLeftClose, PanelLeftOpen, Info, X, ArrowLeftRight } from 'lucide-react';
+import { LogOut, Ellipsis, Menu, PanelLeftClose, PanelLeftOpen, Info, X, ArrowLeftRight, Sparkles } from 'lucide-react';
 import { AppProvider, useApp, type ClientUser } from '@/lib/client/app-context';
 import { api } from '@/lib/client/api';
 import { PAGES, PAGE_HREF, type Page } from '@/lib/permissions';
@@ -12,6 +12,7 @@ import { Logo } from '../Logo';
 import { ToastProvider, useToast } from '../Toast';
 import { AlertsBell } from '../AlertsBell';
 import { ExchangeRateFab } from '../ExchangeRateFab';
+import { AssistantFab } from '../assistant/AssistantFab';
 import { StaffActivityNotices } from '../StaffActivityNotices';
 import { MenuLink, MenuOverlay } from '../menu/hamburger-menu';
 import { Segmented } from '../ui';
@@ -369,6 +370,9 @@ function Shell({ children }: { children: ReactNode }) {
             {t('nav.directPayments')}
           </MenuLink>
         ) : null}
+        <MenuLink as={Link} href="/assistant" current={pathname === '/assistant'} icon={<Sparkles className="h-5 w-5" aria-hidden="true" />}>
+          {t('nav.assistant')}
+        </MenuLink>
         <MenuLink as={Link} href="/about" current={pathname === '/about'} icon={<Info className="h-5 w-5" aria-hidden="true" />}>
           {t('nav.about')}
         </MenuLink>
@@ -397,6 +401,7 @@ function Shell({ children }: { children: ReactNode }) {
       </MenuOverlay>
 
       <ExchangeRateFab />
+      <AssistantFab />
       {user.isOwner ? <WeeklyBackup /> : null}
       {user.isOwner ? <StaffActivityNotices /> : null}
     </div>

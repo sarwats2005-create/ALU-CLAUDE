@@ -18,6 +18,8 @@ Railway builds this repo with **Railpack** (its default builder) — no Dockerfi
 4. Service → **Variables**:
    - `DATABASE_URL` = the Neon pooled string (required)
    - `DIRECT_URL` = Neon's direct (non-pooler) string — optional; if unset it is derived by removing `-pooler` from the host
+   - `GEMINI_API_KEY` = the Google Gemini key — optional; it turns the assistant's answers into natural words.
+     Without it the assistant shows the matching rule text instead, so the app never breaks.
 5. Service → **Settings → Networking → Generate Domain**.
 6. Deploy. Each deploy: `npm ci` → `npm run build` → start = `npm run db:deploy && npm start`
    (migrations + seed, then the app). The deploy goes live once `/api/health` returns 200.
